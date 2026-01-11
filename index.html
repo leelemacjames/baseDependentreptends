@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base-Invariant Reptend Analysis</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #ffffff;
+            color: #333;
+        }
+        .container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        .theory-box {
+            background: #e8eaf6;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .theory-box h3 {
+            margin-top: 0;
+            color: #667eea;
+        }
+        .insight-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 6px;
+        }
+        .insight-box h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        label {
+            font-weight: 600;
+            color: #333;
+        }
+        input[type="number"] {
+            padding: 8px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            width: 100px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #333;
+        }
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .champion {
+            background: #c8e6c9 !important;
+            font-weight: bold;
+        }
+        .high-score {
+            background: #fff9c4;
+        }
+        .heatmap-cell {
+            text-align: center;
+            font-weight: bold;
+        }
+        .heat-0 { background: #ffebee; color: #c62828; }
+        .heat-1 { background: #c8e6c9; color: #2e7d32; }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #667eea;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 The Search for Base-Invariant Reptends</h1>
+        <div class="subtitle">Which primes are reptend across the most bases?</div>
+        
+        <div class="theory-box">
+            <h3>The Physics Analogy: Base-Independent Invariants</h3>
+            <p>In physics, we seek quantities that are <strong>invariant</strong> under coordinate transformations—properties that don't depend on our choice of reference frame.</p>
+            
+            <p>Similarly, we might ask: are there primes whose "reptendness" is <strong>base-invariant</strong>?</p>
+            
+            <p><strong>The Hard Truth:</strong> No prime can be reptend in ALL bases because:</p>
+            <ul>
+                <li>For prime p, there are only φ(p-1) primitive roots mod p</li>
+                <li>This is always less than p-1 possible bases</li>
+                <li>Example: p=7 has φ(6)=2 primitive roots {3,5}, but 4 non-zero residues {2,3,4,5,6}</li>
+            </ul>
+            
+            <p><strong>The Better Question:</strong> Which primes have the HIGHEST reptend coverage?</p>
+            <div style="text-align: center; font-size: 1.2em; margin: 15px 0; color: #667eea;">
+                Reptend Score = (# of bases where p is reptend) / (# of bases tested)
+            </div>
+        </div>
+
+        <div class="insight-box">
+            <h4>🔍 Connection to φ(p-1)</h4>
+            <p>The maximum possible reptend score is determined by <strong>φ(p-1)/(p-1)</strong></p>
+            <p>This ratio is maximized when p-1 has few prime factors!</p>
+            <ul>
+                <li>If p-1 = 2^k (Fermat-like): φ(p-1)/(p-1) = 1/2</li>
+                <li>If p-1 = 2 (p=3): φ(p-1)/(p-1) = 1/2</li>
+                <li>If p-1 = 2·3 (p=7): φ(p-1)/(p-1) = 2/6 = 1/3</li>
+                <li>If p-1 = 2·q where q is prime: φ(p-1)/(p-1) = (q-1)/(2q)</li>
+            </ul>
+            <p><strong>Hypothesis:</strong> Primes where p-1 = 2^k might have highest reptend coverage!</p>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="maxPrime">Analyze primes up to:</label>
+                <input type="number" id="maxPrime" value="200" min="10" max="500">
+            </div>
+            <div class="control-group">
+                <label for="numBases">Test first N bases:</label>
+                <input type="number" id="numBases" value="20" min="5" max="50">
+            </div>
+            <button onclick="analyze()">Find Champions</button>
+        </div>
+
+        <div id="resultsContainer"></div>
+
+        <div class="footer">
+            <p>&copy; LeeMcCullochJames</p>
+        </div>
+    </div>
+
+    <script>
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i * i <= n; i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+
+        function eulerPhi(n) {
+            let result = n;
+            let p = 2;
+            while (p * p <= n) {
+                if (n % p === 0) {
+                    while (n % p === 0) n /= p;
+                    result -= result / p;
+                }
+                p++;
+            }
+            if (n > 1) result -= result / n;
+            return result;
+        }
+
+        function getPeriodInBase(p, base) {
+            if (p === base) return 0;
+            
+            let remainder = 1;
+            const seen = new Map();
+            let position = 0;
+            
+            while (remainder !== 0 && !seen.has(remainder)) {
+                seen.set(remainder, position);
+                remainder = (remainder * base) % p;
+                position++;
+            }
+            
+            return remainder === 0 ? 0 : position - seen.get(remainder);
+        }
+
+        function isReptendInBase(p, base) {
+            if (p === base) return false;
+            const period = getPeriodInBase(p, base);
+            return period === p - 1;
+        }
+
+        function isPowerOfTwo(n) {
+            return n > 0 && (n & (n - 1)) === 0;
+        }
+
+        function factorize(n) {
+            const factors = [];
+            let d = 2;
+            while (d * d <= n) {
+                if (n % d === 0) {
+                    let count = 0;
+                    while (n % d === 0) {
+                        count++;
+                        n /= d;
+                    }
+                    factors.push({prime: d, power: count});
+                }
+                d++;
+            }
+            if (n > 1) {
+                factors.push({prime: n, power: 1});
+            }
+            return factors;
+        }
+
+        function analyze() {
+            const maxPrime = parseInt(document.getElementById('maxPrime').value);
+            const numBases = parseInt(document.getElementById('numBases').value);
+            
+            // Generate test bases (prime bases and some composites)
+            const testBases = [];
+            for (let b = 2; b <= numBases + 1; b++) {
+                testBases.push(b);
+            }
+            
+            const results = [];
+            
+            // Analyze each prime
+            for (let p = 3; p <= maxPrime; p++) {
+                if (!isPrime(p)) continue;
+                
+                let reptendCount = 0;
+                const reptendBases = [];
+                
+                for (const base of testBases) {
+                    if (base === p) continue; // Skip when base = prime
+                    if (isReptendInBase(p, base)) {
+                        reptendCount++;
+                        reptendBases.push(base);
+                    }
+                }
+                
+                const score = (reptendCount / testBases.length * 100).toFixed(1);
+                const phiPminus1 = eulerPhi(p - 1);
+                const theoreticalMax = (phiPminus1 / (p - 1) * 100).toFixed(1);
+                const pMinus1Factors = factorize(p - 1);
+                const isPowerOf2 = isPowerOfTwo(p - 1);
+                
+                results.push({
+                    prime: p,
+                    reptendCount: reptendCount,
+                    totalBases: testBases.length,
+                    score: parseFloat(score),
+                    phiPminus1: phiPminus1,
+                    pMinus1: p - 1,
+                    theoreticalMax: parseFloat(theoreticalMax),
+                    isPowerOf2: isPowerOf2,
+                    factors: pMinus1Factors,
+                    reptendBases: reptendBases.slice(0, 10)
+                });
+            }
+            
+            // Sort by score
+            results.sort((a, b) => b.score - a.score);
+            
+            // Find champions
+            const champions = results.slice(0, 20);
+            const powerOf2Primes = results.filter(r => r.isPowerOf2).slice(0, 10);
+            
+            let html = `
+                <h2 style="color: #667eea;">🏆 Top 20 Reptend Champions</h2>
+                <p style="color: #666;">Primes with highest reptend coverage across bases 2-${numBases+1}</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Prime p</th>
+                            <th>Score</th>
+                            <th>Reptend in N bases</th>
+                            <th>p-1 structure</th>
+                            <th>φ(p-1)</th>
+                            <th>Theoretical Max</th>
+                            <th>Sample Bases</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            champions.forEach((r, idx) => {
+                const rowClass = idx < 3 ? 'champion' : (idx < 10 ? 'high-score' : '');
+                const factorStr = r.factors.map(f => 
+                    f.power === 1 ? `${f.prime}` : `${f.prime}^${f.power}`
+                ).join('·');
+                const isPow2Badge = r.isPowerOf2 ? ' <span style="background: #4caf50; color: white; padding: 2px 6px; border-radius: 3px; font-size: 0.8em;">2^k</span>' : '';
+                
+                html += `
+                    <tr class="${rowClass}">
+                        <td><strong>${r.prime}</strong></td>
+                        <td>
+                            <strong>${r.score}%</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${r.score}%"></div>
+                            </div>
+                        </td>
+                        <td>${r.reptendCount}/${r.totalBases}</td>
+                        <td>${r.pMinus1} = ${factorStr}${isPow2Badge}</td>
+                        <td>${r.phiPminus1}</td>
+                        <td>${r.theoreticalMax}%</td>
+                        <td style="font-size: 0.85em;">${r.reptendBases.join(', ')}${r.reptendBases.length < r.reptendCount ? '...' : ''}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            
+            // Power of 2 analysis
+            if (powerOf2Primes.length > 0) {
+                html += `
+                    <h2 style="color: #667eea; margin-top: 40px;">🎯 Special Analysis: Primes where p-1 = 2^k</h2>
+                    <p style="color: #666;">These should have theoretical maximum of 50% reptend coverage</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Prime p</th>
+                                <th>p-1 = 2^k</th>
+                                <th>k</th>
+                                <th>φ(p-1)</th>
+                                <th>Actual Score</th>
+                                <th>Expected (50%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                powerOf2Primes.forEach(r => {
+                    const k = Math.log2(r.pMinus1);
+                    const deviation = Math.abs(r.score - 50).toFixed(1);
+                    html += `
+                        <tr>
+                            <td><strong>${r.prime}</strong></td>
+                            <td>${r.pMinus1}</td>
+                            <td>${k}</td>
+                            <td>${r.phiPminus1}</td>
+                            <td><strong>${r.score}%</strong></td>
+                            <td style="color: ${Math.abs(r.score - 50) < 5 ? '#4caf50' : '#ff9800'};">
+                                Deviation: ${deviation}%
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+            }
+            
+            // Key insights
+            html += `
+                <div class="insight-box" style="margin-top: 30px;">
+                    <h4>📊 Key Findings</h4>
+                    <ul>
+                        <li><strong>No prime is reptend in ALL bases</strong> (fundamental limit: φ(p-1) < p-1)</li>
+                        <li><strong>Best performers:</strong> ${champions[0].prime} (${champions[0].score}%), ${champions[1].prime} (${champions[1].score}%), ${champions[2].prime} (${champions[2].score}%)</li>
+                        <li><strong>Structure matters:</strong> Primes where p-1 has simple factorization tend to score higher</li>
+                        <li><strong>Theoretical maximum:</strong> Achieved when φ(p-1)/(p-1) is maximized</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Conclusion:</strong> While no prime is truly "base-invariant," certain primes like <strong>${champions[0].prime}</strong> come closest—they're reptend in nearly half of all bases!</p>
+                </div>
+            `;
+            
+            document.getElementById('resultsContainer').innerHTML = html;
+        }
+
+        // Initial analysis
+        analyze();
+    </script>
+</body>
+</html>
+
